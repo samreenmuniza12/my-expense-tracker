@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react' 
+import { useState, useContext } from 'react'
 import AuthLayOut from '../../components/layouts/AuthLayOut'
 import { Link, useNavigate } from 'react-router-dom'
 import Input from '../../components/Inputs/Input'
@@ -76,7 +76,7 @@ const SignUp = () => {
   
   return (
     <AuthLayOut>
-      <div className="lg:w-[100%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center"> 
+      <div className="mx-auto flex w-full max-w-md flex-col justify-center mt-10 md:mt-0 md:h-full">
         <h3 className="text-xl font-semibold text-black">Create an Account</h3>
         <p className="text-xs text-slate-700 mt-[5px] mb-6">Enter your details here</p>
       
@@ -84,7 +84,7 @@ const SignUp = () => {
 
        <ProfilePhotoSelector image={profilePic} setImage={setProfilePic} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
           <Input
             value={fullName}
             onChange={({target}) => setFullName(target.value)}
@@ -99,7 +99,7 @@ const SignUp = () => {
             placeholder="Enter your email address"
             type="text"
           />
-          <div className="col-span-2">
+          <div className="lg:col-span-2">
             <Input
                 value={password}
                 onChange={({target}) => setPassword(target.value)}

@@ -1,4 +1,4 @@
-import React, { useContext, useState } from 'react'
+import { useContext, useState } from 'react'
 import AuthLayOut from '../../components/layouts/AuthLayOut'
 import { useNavigate, Link } from 'react-router-dom'
 import Input from '../../components/Inputs/Input'
@@ -49,7 +49,7 @@ const Login = () => {
 
   return (
     <AuthLayOut>
-      <div className="w-full max-w-sm mx-auto lg:w-[70%] h-auto md:h-full mt-10 md:mt-0 flex flex-col justify-center px-4">
+      <div className="mx-auto flex w-full max-w-md flex-col justify-center mt-10 md:mt-0 md:h-full">
 
         <div className="mb-9">
           <span className="inline-block w-8 h-1 bg-emerald-400 rounded-full mb-4" />
