@@ -24,6 +24,11 @@ html, body {
 .input-box{
   @apply w-full flex justify-between gap-3 text-sm text-black bg-slate-100 rounded px-4 py-3 mb-4 mt-3 border border-slate-200 outline-none;
 }
+
+.auth-form-panel .input-box {
+  @apply bg-white border-slate-400 focus-within:border-emerald-600;
+}
+
 .btn-primary {
   @apply w-full text-sm font-medium text-white bg-emerald-400 shadow-lg shadow-emerald-600/50 p-[10px] rounded-md my-1 hover:text-emerald-600;
 }
