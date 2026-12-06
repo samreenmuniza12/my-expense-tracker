@@ -5,7 +5,7 @@ import axiosInstance from '../../utils/axiosinstance'
 import { API_PATHS } from '../../utils/apiPaths'
 import Modal from '../../components/Modal'
 import AddIncomeForm from '../../components/Income/AddIncomeForm'
-import EditIncomeModal from '../../components/Income/EditIncomeModal'
+import EditTransactionModal from '../../components/EditTransactionModal'
 import toast from "react-hot-toast";
 import IncomeList from '../../components/Income/IncomeList'
 import DeleteAlert from '../../components/DeleteAlert'
@@ -142,9 +142,10 @@ useUserAuth();
         </Modal> 
 
         {incomeToEdit && (
-          <EditIncomeModal
+          <EditTransactionModal
             key={incomeToEdit._id}
-            income={incomeToEdit}
+            type="income"
+            transaction={incomeToEdit}
             onClose={() => setIncomeToEdit(null)}
             onSaved={handleIncomeSaved}
           />

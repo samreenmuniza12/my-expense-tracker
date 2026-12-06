@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react'
 import { useUserAuth } from '../../hooks/useUserAuth';
-import { validateAmount } from '../../utils/helper';
 import DashboardLayOut from '../../components/layouts/DashboardLayOut';
 import { API_PATHS } from '../../utils/apiPaths';
 import axiosInstance from '../../utils/axiosinstance';
@@ -8,6 +7,7 @@ import toast from "react-hot-toast";
 import Modal from '../../components/Modal';
 import ExpenseOverview from '../../components/Expense/ExpenseOverview';
 import AddExpenseForm from '../../components/Expense/AddExpenseForm';
+import EditTransactionModal from '../../components/EditTransactionModal';
 import ExpenseList from '../../components/Expense/ExpenseList';
 import DeleteAlert from '../../components/DeleteAlert';
 
@@ -23,6 +23,7 @@ const Expense = () => {
   });
 
   const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
+  const [expenseToEdit, setExpenseToEdit] = useState(null);
   
  //Get all Expense details
   const fetchExpenseDetails = async () => {
@@ -46,30 +47,8 @@ const Expense = () => {
 
   //Handle Add Expense
   const handleAddExpense = async (expense) => {
-
-    console.log('Expense value:', expense);
-  const { category, amount, date, icon } = expense;
-
-    // Validate Checks
-    if (!category || !category.trim()) {
-      toast.error("Category is required");
-      return; 
-    }
-    if (!validateAmount(amount)) {
-      toast.error("Amount should be a valid number greater than 0");
-      return;
-    }
-    if (!date) {
-      toast.error("date is required");
-      return;
-    }
-    try{
-      await axiosInstance.post(API_PATHS.EXPENSE.ADD_EXPENSE, {
-        category,
-        amount,
-        date,
-        icon,
-      });
+    try {
+      await axiosInstance.post(API_PATHS.EXPENSE.ADD_EXPENSE, expense);
 
       setOpenAddExpenseModal(false);
       toast.success("Expense has been added successfully");
@@ -82,6 +61,11 @@ const Expense = () => {
     }
   };
 
+  const handleExpenseSaved = (updatedExpense) => {
+    setExpenseData((entries) => entries
+      .map((entry) => entry._id === updatedExpense._id ? updatedExpense : entry)
+      .sort((first, second) => new Date(second.date) - new Date(first.date)));
+  };
 
   //Delete Expense
   const deleteExpense = async (id) => {
@@ -144,6 +128,7 @@ useEffect(() => {
           </div>
           <ExpenseList
             transactions={expenseData}
+            onEdit={setExpenseToEdit}
             onDelete={(id) => {
               setOpenDeleteAlert({ show: true, data: id });
             }}
@@ -156,9 +141,19 @@ useEffect(() => {
          onClose={() => setOpenAddExpenseModal(false)}
          title="Add Expense"
         >
-        <AddExpenseForm  onAddExpense={handleAddExpense} />
+        <AddExpenseForm onSave={handleAddExpense} />
 
         </Modal> 
+
+        {expenseToEdit && (
+          <EditTransactionModal
+            key={expenseToEdit._id}
+            type="expense"
+            transaction={expenseToEdit}
+            onClose={() => setExpenseToEdit(null)}
+            onSaved={handleExpenseSaved}
+          />
+        )}
 
       <Modal
         isOpen={openDeleteAlert.show}

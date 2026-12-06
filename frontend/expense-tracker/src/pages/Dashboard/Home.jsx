@@ -14,7 +14,7 @@ import ExpenseTransactions from '../../components/Dashboard/ExpenseTransactions'
 import Last30DaysExpenses from '../../components/Dashboard/Last30DaysExpenses';
 import RecentIncomeWithChart from '../../components/Dashboard/RecentIncomeWithChart';
 import RecentIncome from '../../components/Dashboard/RecentIncome';
-import EditIncomeModal from '../../components/Income/EditIncomeModal';
+import EditTransactionModal from '../../components/EditTransactionModal';
 
 
 
@@ -24,7 +24,7 @@ useUserAuth();
 const navigate = useNavigate();
 const [dashboardData, setDashboardData] = useState(null);
 const [loading, setLoading] = useState(false);
-const [incomeToEdit, setIncomeToEdit] = useState(null);
+const [transactionToEdit, setTransactionToEdit] = useState(null);
 
 const fetchDashboardData = async () => {
   if (loading) return;
@@ -77,7 +77,7 @@ return (
         <RecentTransactions
           transactions={dashboardData?.recentTransactions}
           onSeeMore={() => navigate("/expense")}
-          onEditIncome={setIncomeToEdit}
+          onEdit={setTransactionToEdit}
         />
         <FinanceOverview
           totalBalance={dashboardData?.totalBalance || 0}
@@ -87,6 +87,7 @@ return (
         <ExpenseTransactions
             transactions={dashboardData?.last30DaysExpenses?.transactions || []}
             onSeeMore={() => navigate("/expense")}
+            onEdit={(expense) => setTransactionToEdit({ ...expense, type: "expense" })}
           />         
         <Last30DaysExpenses
           data={dashboardData?.last30DaysExpenses?.transactions || []} 
@@ -98,14 +99,15 @@ return (
         <RecentIncome
           transactions={dashboardData?.last60DaysIncome?.transactions || []}
           onSeeMore={() => navigate("/income")}
-          onEdit={setIncomeToEdit}
+          onEdit={(income) => setTransactionToEdit({ ...income, type: "income" })}
         />            
       </div>              
-      {incomeToEdit && (
-        <EditIncomeModal
-          key={incomeToEdit._id}
-          income={incomeToEdit}
-          onClose={() => setIncomeToEdit(null)}
+      {transactionToEdit && (
+        <EditTransactionModal
+          key={`${transactionToEdit.type}:${transactionToEdit._id}`}
+          type={transactionToEdit.type}
+          transaction={transactionToEdit}
+          onClose={() => setTransactionToEdit(null)}
           onSaved={fetchDashboardData}
         />
       )}

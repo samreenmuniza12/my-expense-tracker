@@ -32,7 +32,7 @@ const TransactionInfoCard = ({
               type="button"
               className="rounded-md p-1.5 text-gray-600 hover:bg-purple-50 hover:text-violet-700 focus-visible:outline-2 focus-visible:outline-violet-600"
               aria-label={`Edit ${title}`}
-              title="Edit income"
+              title={`Edit ${type}`}
               onClick={onEdit}
             >
               <LuPencil size={16} aria-hidden="true" />
