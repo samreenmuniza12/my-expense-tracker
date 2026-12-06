@@ -1,4 +1,4 @@
-import React, { useContext } from 'react';
+import { useContext } from 'react';
 import { SIDE_MENU_DATA } from '../../utils/data';
 import { UserContext } from '../../context/UserContext';
 import { useNavigate } from 'react-router-dom';
@@ -45,9 +45,12 @@ const SideMenu = ({ activeMenu }) => {
        {SIDE_MENU_DATA.map((item, index) => (
          <button
            key={`menu_${index}`}
-           className={`w-full flex items-center gap-4 text-[15px] ${
-            activeMenu == item.label ? "text-white bg-primary" : "" 
-           } py-3 px-6 rounded-lg mb-3`}
+           type="button"
+           className={`mb-3 flex w-full cursor-pointer items-center gap-4 rounded-lg px-6 py-3 text-[15px] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-600 ${
+             activeMenu === item.label
+               ? "bg-primary text-white hover:bg-violet-700"
+               : "hover:bg-violet-50 hover:text-violet-800"
+           }`}
            onClick={() => handleClick(item.path)}
           >
             <item.icon className="text-xl" />
