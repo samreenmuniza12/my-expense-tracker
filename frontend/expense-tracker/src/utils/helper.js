@@ -43,34 +43,31 @@ export const prepareExpenseBarChartData = (data = []) => {
   return chartData;
 };
 
-export const prepareIncomeBarChartData = (data = []) => {
-  const incomeByDay = new Map();
+const prepareDailyTransactionChartData = (data, labelKey) => {
+  const transactionsByDay = new Map();
 
-  for (const { _id, date, amount, source } of data) {
+  for (const transaction of data) {
+    const { _id, date, amount } = transaction;
     // The backend stores the date selected in the form at UTC midnight.
     const day = moment.utc(date, moment.ISO_8601, true);
     const value = Number(amount);
     if (!date || !day.isValid() || !Number.isFinite(value)) continue;
 
     const key = day.format("YYYY-MM-DD");
-    if (!incomeByDay.has(key)) {
-      incomeByDay.set(key, { date: day.format("DD MMM YYYY"), amount: 0, entries: [] });
+    if (!transactionsByDay.has(key)) {
+      transactionsByDay.set(key, { date: day.format("DD MMM YYYY"), amount: 0, entries: [] });
     }
 
-    const dailyIncome = incomeByDay.get(key);
-    dailyIncome.amount += value;
-    dailyIncome.entries.push({ id: _id, source, amount: value });
+    const dailyTotal = transactionsByDay.get(key);
+    dailyTotal.amount += value;
+    dailyTotal.entries.push({ id: _id, [labelKey]: transaction[labelKey], amount: value });
   }
 
-  return [...incomeByDay.keys()].sort().map((key) => incomeByDay.get(key));
+  return [...transactionsByDay.keys()].sort().map((key) => transactionsByDay.get(key));
 };
 
-export const prepareExpenseLineChartData = (data = []) => {
-  const sortedData = [...data].sort((a, b) => new Date(a.date) - new Date(b.date));
-  const chartData = sortedData.map((item) => ({
-    month: moment(item?.date).format("MMM YYYY"),
-    amount: item?.amount,
-    category: item?.category, 
-  }));
-  return chartData;    
-}
+export const prepareIncomeBarChartData = (data = []) =>
+  prepareDailyTransactionChartData(data, "source");
+
+export const prepareExpenseLineChartData = (data = []) =>
+  prepareDailyTransactionChartData(data, "category");
