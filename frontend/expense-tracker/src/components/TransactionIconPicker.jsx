@@ -2,7 +2,7 @@ import { useId, useRef, useState } from 'react';
 import {
   LuBadgeDollarSign, LuBriefcaseBusiness, LuCar, LuCoffee, LuGift,
   LuGraduationCap, LuHeartPulse, LuHouse, LuImage, LuLaptop, LuPiggyBank,
-  LuPlane, LuReceipt, LuShoppingCart, LuSmartphone, LuUtensils, LuZap,
+  LuPlane, LuReceipt, LuShoppingCart, LuSmartphone, LuUtensils, LuWallet, LuZap,
 } from 'react-icons/lu';
 
 const ICONS = [
@@ -24,7 +24,7 @@ const ICONS = [
   { id: 'icon:phone', label: 'Phone', Icon: LuSmartphone },
 ];
 
-export const TransactionIcon = ({ icon, className, fallback: Fallback = LuUtensils }) => {
+export const TransactionIcon = ({ icon, className, fallback: Fallback = LuWallet }) => {
   const selected = ICONS.find(({ id }) => id === icon);
   if (selected) return <selected.Icon aria-hidden="true" className={className} />;
 
