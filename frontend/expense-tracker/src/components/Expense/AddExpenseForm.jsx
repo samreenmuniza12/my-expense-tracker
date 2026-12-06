@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Input from '../Inputs/Input';
-import EmojiPickerPopup from '../EmojiPickerPopup';
+import TransactionIconPicker from '../TransactionIconPicker';
 
 const AddExpenseForm = ({ onAddExpense }) => {
     const [expense, setExpense] = useState({
@@ -14,7 +14,7 @@ const AddExpenseForm = ({ onAddExpense }) => {
 
     return (
       <div>
-        <EmojiPickerPopup
+        <TransactionIconPicker
           icon={expense.icon}
           onSelect={(selectedIcon) => handleChange("icon", selectedIcon)}
         />
