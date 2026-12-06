@@ -1,5 +1,5 @@
 import axios from "axios";
-import { BASE_URL } from "./apiPaths";
+import { API_PATHS, BASE_URL } from "./apiPaths";
 
 const axiosInstance = axios.create({
     baseURL: BASE_URL,
@@ -32,7 +32,7 @@ axiosInstance.interceptors.response.use(
     (error) => {
         //Handle common errors globally
         if (error.response) {
-            if (error.response.status  === 401){
+            if (error.response.status === 401 && error.config?.url !== API_PATHS.AUTH.LOGIN){
                 //Redirect to login page
                 window.location.href = "/login";
             } else if (error.response.status === 500){

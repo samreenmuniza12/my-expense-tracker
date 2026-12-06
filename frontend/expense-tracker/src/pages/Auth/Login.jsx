@@ -12,12 +12,15 @@ const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { updateUser } = useContext(UserContext);
   const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     if (!validateEmail(email)) {
       setError("Please enter a valid email address");
       return;
@@ -27,25 +30,33 @@ const Login = () => {
       return;
     }
     setError("");
+    setIsSubmitting(true);
     try {
       const response = await axiosInstance.post(API_PATHS.AUTH.LOGIN, {
         email,
         password,
       });
       const { token, user } = response.data;
-      if (token) {
-        localStorage.setItem("token", token);
-        updateUser(user);
-        navigate("/dashboard");
-      }
-    } catch (error) {
-      if (error.response && error.response.data.message) {
-        setError(error.response.data.message);
-      } else {
+      if (!token) {
         setError("Something went wrong. Please try again");
+        return;
       }
+      localStorage.setItem("token", token);
+      updateUser(user);
+      navigate("/dashboard");
+    } catch (error) {
+      setError(error.response?.data?.message || "Something went wrong. Please try again");
+    } finally {
+      setIsSubmitting(false);
     }
   }
+
+  const handleFormKeyDown = (event) => {
+    if (event.key === "Enter" && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
+      event.preventDefault();
+      if (!isSubmitting) event.currentTarget.requestSubmit();
+    }
+  };
 
   return (
     <AuthLayOut>
@@ -57,7 +68,7 @@ const Login = () => {
           <p className="text-sm text-slate-500 mt-2">Log in to keep track of your money</p>
         </div>
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        <form onSubmit={handleLogin} onKeyDown={handleFormKeyDown} className="space-y-4">
           <Input
             value={email}
             onChange={({ target }) => setEmail(target.value)}
@@ -74,7 +85,7 @@ const Login = () => {
           />
 
           {error && (
-            <p className="flex items-center gap-2 text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
+            <p role="alert" className="flex items-center gap-2 text-xs text-red-600 bg-red-50 border border-red-100 rounded-lg px-3 py-2">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
               {error}
             </p>
@@ -82,11 +93,18 @@ const Login = () => {
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm py-3 tracking-wide transition-colors duration-150 active:scale-[0.99]"
+            disabled={isSubmitting}
+            className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-slate-900 text-white font-semibold text-sm py-3 tracking-wide transition-colors duration-150 enabled:hover:bg-slate-800 enabled:active:scale-[0.99] disabled:cursor-wait disabled:opacity-70"
           >
-            LOG IN
+            {isSubmitting && (
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+            )}
+            {isSubmitting ? "Logging in…" : "LOG IN"}
           </button>
+        </form>
+        <p role="status" className="sr-only">{isSubmitting ? "Logging in…" : ""}</p>
 
+        <div className="mt-4 space-y-4">
           <div className="flex items-center gap-3 py-1">
             <span className="h-px flex-1 bg-slate-200" />
             <span className="text-[11px] uppercase tracking-wide text-slate-400">or</span>
@@ -106,7 +124,7 @@ const Login = () => {
               Sign up
             </Link>
           </p>
-        </form>
+        </div>
       </div>
     </AuthLayOut>
   )
