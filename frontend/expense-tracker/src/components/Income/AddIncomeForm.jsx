@@ -4,12 +4,12 @@ import TransactionIconPicker from '../TransactionIconPicker'
 import toast from 'react-hot-toast'
 import { validateAmount } from '../../utils/helper'
 
-const AddIncomeForm = ({ initialIncome, onSave, submitLabel = 'Add Income', isSaving = false }) => {
+const AddIncomeForm = ({ initialValues, onSave, submitLabel = 'Add Income', isSaving = false }) => {
     const [income, setIncome] = useState({
-        source: initialIncome?.source ?? "",
-        amount: String(initialIncome?.amount ?? ""),
-        date: initialIncome?.date?.slice(0, 10) ?? "",
-        icon: initialIncome?.icon ?? "",
+        source: initialValues?.source ?? "",
+        amount: String(initialValues?.amount ?? ""),
+        date: initialValues?.date?.slice(0, 10) ?? "",
+        icon: initialValues?.icon ?? "",
     });
 
     const handleChange = (key, value) => setIncome({...income, [key]: value });
