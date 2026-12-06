@@ -30,7 +30,8 @@ const AddExpenseForm = ({ onAddExpense }) => {
           onChange={({ target }) => handleChange("amount", target.value)}
           label="Amount"
           placeholder=""
-          type="number"
+          type="text"
+          inputMode="decimal"
         />
         <Input
           value={expense.date}

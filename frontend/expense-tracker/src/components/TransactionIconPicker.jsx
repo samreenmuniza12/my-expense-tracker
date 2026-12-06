@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
   LuBadgeDollarSign, LuBriefcaseBusiness, LuCar, LuCoffee, LuGift,
   LuGraduationCap, LuHeartPulse, LuHouse, LuImage, LuLaptop, LuPiggyBank,
@@ -38,7 +38,21 @@ export const TransactionIcon = ({ icon, className, fallback: Fallback = LuWallet
 const TransactionIconPicker = ({ icon, onSelect }) => {
   const [isOpen, setIsOpen] = useState(false);
   const pickerId = useId();
+  const pickerRef = useRef(null);
   const triggerRef = useRef(null);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    const dismissOnOutsideClick = (event) => {
+      if (!pickerRef.current?.contains(event.target)) {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener('click', dismissOnOutsideClick, true);
+    return () => document.removeEventListener('click', dismissOnOutsideClick, true);
+  }, [isOpen]);
 
   const closePicker = () => {
     setIsOpen(false);
@@ -47,6 +61,7 @@ const TransactionIconPicker = ({ icon, onSelect }) => {
 
   return (
     <div
+      ref={pickerRef}
       className="mb-6"
       onKeyDown={(event) => {
         if (isOpen && event.key === 'Escape') {

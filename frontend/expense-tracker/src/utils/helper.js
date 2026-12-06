@@ -1,4 +1,11 @@
 import moment from "moment";
+
+export const validateAmount = (amount) => {
+  const decimal = /^-?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i;
+  const value = Number(amount);
+  return decimal.test(amount.trim()) && Number.isFinite(value) && value > 0;
+};
+
 export const validateEmail = (email) => {
     const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     return regex.test(email);
