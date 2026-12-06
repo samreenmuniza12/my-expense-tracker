@@ -62,7 +62,7 @@ const TransactionIconPicker = ({ icon, onSelect }) => {
   return (
     <div
       ref={pickerRef}
-      className="mb-6"
+      className="relative mb-6"
       onKeyDown={(event) => {
         if (isOpen && event.key === 'Escape') {
           event.stopPropagation();
@@ -88,7 +88,7 @@ const TransactionIconPicker = ({ icon, onSelect }) => {
         <ul
           id={pickerId}
           aria-label="Transaction icons"
-          className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto rounded-lg border border-gray-200 bg-white p-2 sm:grid-cols-4"
+          className="absolute inset-x-0 top-full z-10 mt-2 grid max-h-[min(16rem,45dvh)] grid-cols-2 gap-2 overflow-y-auto overscroll-contain rounded-lg border border-gray-200 bg-white p-2 shadow-lg sm:grid-cols-4"
         >
           {ICONS.map(({ id, label, Icon }) => (
             <li key={id}>
