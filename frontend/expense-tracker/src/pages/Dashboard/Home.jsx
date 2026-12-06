@@ -14,6 +14,7 @@ import ExpenseTransactions from '../../components/Dashboard/ExpenseTransactions'
 import Last30DaysExpenses from '../../components/Dashboard/Last30DaysExpenses';
 import RecentIncomeWithChart from '../../components/Dashboard/RecentIncomeWithChart';
 import RecentIncome from '../../components/Dashboard/RecentIncome';
+import EditIncomeModal from '../../components/Income/EditIncomeModal';
 
 
 
@@ -23,6 +24,7 @@ useUserAuth();
 const navigate = useNavigate();
 const [dashboardData, setDashboardData] = useState(null);
 const [loading, setLoading] = useState(false);
+const [incomeToEdit, setIncomeToEdit] = useState(null);
 
 const fetchDashboardData = async () => {
   if (loading) return;
@@ -75,6 +77,7 @@ return (
         <RecentTransactions
           transactions={dashboardData?.recentTransactions}
           onSeeMore={() => navigate("/expense")}
+          onEditIncome={setIncomeToEdit}
         />
         <FinanceOverview
           totalBalance={dashboardData?.totalBalance || 0}
@@ -95,8 +98,17 @@ return (
         <RecentIncome
           transactions={dashboardData?.last60DaysIncome?.transactions || []}
           onSeeMore={() => navigate("/income")}
+          onEdit={setIncomeToEdit}
         />            
       </div>              
+      {incomeToEdit && (
+        <EditIncomeModal
+          key={incomeToEdit._id}
+          income={incomeToEdit}
+          onClose={() => setIncomeToEdit(null)}
+          onSaved={fetchDashboardData}
+        />
+      )}
     </div>
   
 

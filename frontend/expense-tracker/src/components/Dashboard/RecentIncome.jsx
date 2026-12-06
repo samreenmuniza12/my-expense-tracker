@@ -1,10 +1,9 @@
-import React from 'react'
 import { LuArrowRight } from 'react-icons/lu';
 import TransactionInfoCard from '../Cards/TransactionInfoCard';
 import moment from 'moment';
 
 
-const RecentIncome = ({transactions, onSeeMore}) => {
+const RecentIncome = ({transactions, onSeeMore, onEdit}) => {
   return (
     <div className="card">
         <div className="flex items-center justify-between">
@@ -22,7 +21,7 @@ const RecentIncome = ({transactions, onSeeMore}) => {
                     date={moment(item.date).format("MMM DD, YYYY")}
                     amount={item.amount}
                     type="income"
-                    showDeleteBtn
+                    onEdit={() => onEdit(item)}
                 />
             ))}
         </div>
