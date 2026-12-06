@@ -1,10 +1,9 @@
-import React from 'react'
 import { LuTrendingUpDown, LuArrowUpRight, LuArrowDownRight } from 'react-icons/lu'
 
 const AuthLayOut = ({ children }) => {
   return (
-    <div className="flex">
-      <div className="w-screen h-screen md:w-[60vw] px-12 pt-8 pb-12 bg-emerald-50">
+    <div className="flex min-h-dvh md:flex-row-reverse">
+      <div className="auth-form-panel w-full px-12 pt-8 pb-12 bg-white md:grid md:w-3/5 md:grid-rows-[auto_1fr]">
         <h2 className="text-lg font-semibold text-slate-900 flex items-center gap-2">
           <span className="w-7 h-7 rounded-md bg-slate-900 flex items-center justify-center text-white text-xs">
             <LuTrendingUpDown />
@@ -14,7 +13,7 @@ const AuthLayOut = ({ children }) => {
         {children}
       </div>
 
-      <div className="hidden md:flex w-[40vw] h-screen bg-slate-900 p-10 flex-col justify-between border-l-4 border-emerald-400 overflow-y-auto">
+      <div className="hidden md:flex md:w-2/5 bg-slate-900 p-10 flex-col justify-between border-r-4 border-emerald-400">
 
         {/* top: headline */}
         <div>

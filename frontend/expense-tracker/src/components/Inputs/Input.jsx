@@ -1,7 +1,7 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaEye, FaEyeSlash } from 'react-icons/fa6';
 
-const Input = ({ value, onChange, placeholder, label, type }) => {
+const Input = ({ value, onChange, placeholder, label, type, inputMode }) => {
   const [showPassword, setShowPassword] = useState(false);
 
   const toggleShowPassword = () => {
@@ -14,6 +14,7 @@ const Input = ({ value, onChange, placeholder, label, type }) => {
       <div className="input-box flex items-center">
         <input
           type={type === 'password' ? showPassword ? 'text' : 'password' : type}
+          inputMode={inputMode}
           placeholder={placeholder}
           className="w-full bg-transparent outline-none"
           value={value}

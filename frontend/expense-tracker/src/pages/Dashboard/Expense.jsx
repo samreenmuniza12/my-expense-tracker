@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react'
 import { useUserAuth } from '../../hooks/useUserAuth';
+import { validateAmount } from '../../utils/helper';
 import DashboardLayOut from '../../components/layouts/DashboardLayOut';
 import { API_PATHS } from '../../utils/apiPaths';
 import axiosInstance from '../../utils/axiosinstance';
@@ -54,7 +55,7 @@ const Expense = () => {
       toast.error("Category is required");
       return; 
     }
-    if (!amount || isNaN(amount) || Number(amount) <= 0) {
+    if (!validateAmount(amount)) {
       toast.error("Amount should be a valid number greater than 0");
       return;
     }

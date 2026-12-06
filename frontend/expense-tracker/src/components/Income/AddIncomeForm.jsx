@@ -1,19 +1,42 @@
-import React, { useState } from 'react'
+import { useState } from 'react'
 import Input from "../Inputs/Input"
-import EmojiPickerPopup from "../EmojiPickerPopup"
+import TransactionIconPicker from '../TransactionIconPicker'
+import toast from 'react-hot-toast'
+import { validateAmount } from '../../utils/helper'
 
-const AddIncomeForm = ({onAddIncome}) => {
+const AddIncomeForm = ({ initialIncome, onSave, submitLabel = 'Add Income', isSaving = false }) => {
     const [income, setIncome] = useState({
-        source: "",
-        amount: "",
-        date: "",
-        icon: "",
+        source: initialIncome?.source ?? "",
+        amount: String(initialIncome?.amount ?? ""),
+        date: initialIncome?.date?.slice(0, 10) ?? "",
+        icon: initialIncome?.icon ?? "",
     });
 
     const handleChange = (key, value) => setIncome({...income, [key]: value });
+
+    const handleSubmit = (event) => {
+      event.preventDefault();
+      if (isSaving) return;
+
+      const { source, amount, date } = income;
+      if (!source.trim()) {
+        toast.error("Source is required");
+        return;
+      }
+      if (!validateAmount(amount)) {
+        toast.error("Amount should be a valid number greater than 0");
+        return;
+      }
+      if (!date) {
+        toast.error("Date is required");
+        return;
+      }
+      onSave(income);
+    };
+
   return (
-    <div>
-      <EmojiPickerPopup
+    <form onSubmit={handleSubmit}>
+      <TransactionIconPicker
         icon={income.icon}
         onSelect={(selectedIcon) => handleChange("icon", selectedIcon)}
       />  
@@ -29,9 +52,10 @@ const AddIncomeForm = ({onAddIncome}) => {
         <Input
            value={income.amount}
            onChange={({ target }) => handleChange("amount", target.value)} 
-           label="amount"
+           label="Amount"
            placeholder=""
-           type="number"
+           type="text"
+           inputMode="decimal"
          />
         <Input
            value={income.date}
@@ -42,14 +66,14 @@ const AddIncomeForm = ({onAddIncome}) => {
          />
          <div className="flex justify-end mt-6">
             <button
-                type="button"
-                className="add-btn add-btn-fill"
-                onClick={()=>onAddIncome(income)}
+                type="submit"
+                className="add-btn add-btn-fill disabled:cursor-wait disabled:opacity-70"
+                disabled={isSaving}
             >
-                Add Income
+                {isSaving ? "Saving…" : submitLabel}
             </button>    
         </div>                         
-    </div>
+    </form>
   )
 }
 

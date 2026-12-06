@@ -5,6 +5,7 @@ import axiosInstance from '../../utils/axiosinstance'
 import { API_PATHS } from '../../utils/apiPaths'
 import Modal from '../../components/Modal'
 import AddIncomeForm from '../../components/Income/AddIncomeForm'
+import EditIncomeModal from '../../components/Income/EditIncomeModal'
 import toast from "react-hot-toast";
 import IncomeList from '../../components/Income/IncomeList'
 import DeleteAlert from '../../components/DeleteAlert'
@@ -23,6 +24,7 @@ useUserAuth();
   });
 
   const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
+  const [incomeToEdit, setIncomeToEdit] = useState(null);
 
   //Get all income details
   const fetchIncomeDetails = async () => {
@@ -46,30 +48,8 @@ useUserAuth();
 
   //Handle Add Income
   const handleAddIncome = async (income) => {
-
-    console.log('Income value:', income);
-  const { source, amount, date, icon } = income;
-
-    // Validate Checks
-    if (!source || !source.trim()) {
-      toast.error("Source is required");
-      return; 
-    }
-    if (!amount || isNaN(amount) || Number(amount) <= 0) {
-      toast.error("Amount should be a valid number greater than 0");
-      return;
-    }
-    if (!date) {
-      toast.error("date is required");
-      return;
-    }
-    try{
-      await axiosInstance.post(API_PATHS.INCOME.ADD_INCOME, {
-        source,
-        amount,
-        date,
-        icon,
-      });
+    try {
+      await axiosInstance.post(API_PATHS.INCOME.ADD_INCOME, income);
 
       setOpenAddIncomeModal(false);
       toast.success("Income has been added successfully");
@@ -80,6 +60,12 @@ useUserAuth();
         error.response?.data?.message || error.message
       );
     }
+  };
+
+  const handleIncomeSaved = (updatedIncome) => {
+    setIncomeData((entries) => entries
+      .map((entry) => entry._id === updatedIncome._id ? updatedIncome : entry)
+      .sort((first, second) => new Date(second.date) - new Date(first.date)));
   };
 
   //Delete Income
@@ -140,6 +126,7 @@ useUserAuth();
           </div>
            <IncomeList
               transactions={incomeData}
+              onEdit={setIncomeToEdit}
               onDelete={(id) => {
                 setOpenDeleteAlert({ show: true, data: id });
               }}
@@ -151,8 +138,17 @@ useUserAuth();
            onClose={() => setOpenAddIncomeModal(false)}
            title="Add Income"
         >
-        <AddIncomeForm onAddIncome={handleAddIncome}/>
+        <AddIncomeForm onSave={handleAddIncome}/>
         </Modal> 
+
+        {incomeToEdit && (
+          <EditIncomeModal
+            key={incomeToEdit._id}
+            income={incomeToEdit}
+            onClose={() => setIncomeToEdit(null)}
+            onSaved={handleIncomeSaved}
+          />
+        )}
 
       <Modal
         isOpen={openDeleteAlert.show}
