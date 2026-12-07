@@ -59,7 +59,7 @@ const Login = () => {
   };
 
   return (
-    <AuthLayOut>
+    <AuthLayOut widerLeftPanel>
       <div className="mx-auto flex w-full max-w-md flex-col justify-center mt-10 md:mt-0 md:h-full">
 
         <div className="mb-9">

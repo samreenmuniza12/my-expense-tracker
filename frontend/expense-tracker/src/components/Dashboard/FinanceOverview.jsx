@@ -1,15 +1,12 @@
-import React from 'react'
 import CustomPieChart from '../Charts/CustomPieChart';
-
-const COLORS = ["#875CF5", "#FAC237", "#FF6900"]; 
- 
+import { chartColors } from '../Charts/chartColors';
 
 const FinanceOverview = ({ totalBalance, totalIncome, totalExpense }) => {
   
   const balanceData = [
-    { name: "Total Balance", amount: totalBalance },
-    { name: "Total Expense", amount: totalExpense },
-    { name: "Total Income", amount: totalIncome },
+    { name: "Total Balance", amount: totalBalance, fill: chartColors.balance },
+    { name: "Total Income", amount: totalIncome, fill: chartColors.income },
+    { name: "Total Expense", amount: totalExpense, fill: chartColors.expense },
   ];
     
   return <div className="card"> 
@@ -20,7 +17,6 @@ const FinanceOverview = ({ totalBalance, totalIncome, totalExpense }) => {
         data={balanceData}
         label="Total Balance"
         totalAmount={`$${totalBalance}`} 
-        colors={COLORS}
         showTextAnchor
       />
     </div>;

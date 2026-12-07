@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useUserAuth } from '../../hooks/useUserAuth';
 import DashboardLayOut from '../../components/layouts/DashboardLayOut';
 import { API_PATHS } from '../../utils/apiPaths';
@@ -16,48 +16,50 @@ const Expense = () => {
  useUserAuth();
 
   const [expenseData, setExpenseData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const latestExpenseRequest = useRef(0);
   const [openDeleteAlert, setOpenDeleteAlert] = useState({
      show: false,
      data: null,
   });
 
   const [openAddExpenseModal, setOpenAddExpenseModal] = useState(false);
+  const [isAddingExpense, setIsAddingExpense] = useState(false);
+  const [addExpenseError, setAddExpenseError] = useState('');
+  const addExpenseInFlight = useRef(false);
   const [expenseToEdit, setExpenseToEdit] = useState(null);
   
  //Get all Expense details
-  const fetchExpenseDetails = async () => {
-    if(loading) return;
+  const fetchExpenseDetails = useCallback(() => {
+    const request = ++latestExpenseRequest.current;
 
-    setLoading(true);
-
-    try {
-      const response = await axiosInstance.get(
-        `${API_PATHS.EXPENSE.GET_ALL_EXPENSE}`
-      );
-      if (response.data) {
-        setExpenseData(response.data);
-      }
-    } catch (error) {
-      console.error("Something went wrong please try again later ", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    axiosInstance.get(API_PATHS.EXPENSE.GET_ALL_EXPENSE)
+      .then(({ data }) => {
+        if (request === latestExpenseRequest.current && data) setExpenseData(data);
+      })
+      .catch((error) => {
+        console.error("Something went wrong please try again later ", error);
+      });
+  }, []);
 
   //Handle Add Expense
   const handleAddExpense = async (expense) => {
+    if (addExpenseInFlight.current) return;
+
+    addExpenseInFlight.current = true;
+    setIsAddingExpense(true);
+    setAddExpenseError('');
+
     try {
       await axiosInstance.post(API_PATHS.EXPENSE.ADD_EXPENSE, expense);
 
       setOpenAddExpenseModal(false);
       toast.success("Expense has been added successfully");
       fetchExpenseDetails();
-    } catch(error) {
-      console.error(
-        "Error adding expense:",
-        error.response?.data?.message || error.message
-      );
+    } catch (error) {
+      setAddExpenseError(error.response?.data?.message || "Could not add expense. Please try again.");
+    } finally {
+      addExpenseInFlight.current = false;
+      setIsAddingExpense(false);
     }
   };
 
@@ -110,9 +112,7 @@ const handleDownloadExpenseDetails = async () => {
  
 useEffect(() => {
    fetchExpenseDetails();
-
-  return () => {}
-}, []);
+}, [fetchExpenseDetails]);
   
   
   return (
@@ -123,7 +123,10 @@ useEffect(() => {
           <div className="">
             <ExpenseOverview
               transactions={expenseData}
-              onExpenseIncome={() => setOpenAddExpenseModal(true)}
+              onExpenseIncome={() => {
+                setAddExpenseError('');
+                setOpenAddExpenseModal(true);
+              }}
             />  
           </div>
           <ExpenseList
@@ -139,9 +142,10 @@ useEffect(() => {
        <Modal
          isOpen={openAddExpenseModal}
          onClose={() => setOpenAddExpenseModal(false)}
+         closeDisabled={isAddingExpense}
          title="Add Expense"
         >
-        <AddExpenseForm onSave={handleAddExpense} />
+        <AddExpenseForm onSave={handleAddExpense} isSaving={isAddingExpense} saveError={addExpenseError} />
 
         </Modal> 
 

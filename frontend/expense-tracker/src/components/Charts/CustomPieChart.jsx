@@ -1,6 +1,6 @@
-import React from 'react';
 import CustomTooltip from './CustomTooltip';
 import CustomLegend from './CustomLegend';
+import { chartColors } from './chartColors';
 import {
     PieChart,
     Pie,
@@ -14,7 +14,6 @@ const CustomPieChart = ({
     data,
     label,
     totalAmount,
-    colors,
     showTextAnchor
 }) => {
   return (
@@ -31,7 +30,7 @@ const CustomPieChart = ({
           labelLine={false}
         >
             {data.map((entry, index) => ( 
-                <Cell key={`cell-${index}`} fill={colors[index % colors.length]} />
+                <Cell key={`cell-${index}`} fill={entry.fill} />
             ))} 
         </Pie>
         <Tooltip content={<CustomTooltip/>} />
@@ -44,7 +43,7 @@ const CustomPieChart = ({
                  y="50%"
                  dy={-25}
                  textAnchor="middle"
-                 fill="#666"
+                 fill={chartColors.axis}
                  fontSize="14px"
                >
                 {label}

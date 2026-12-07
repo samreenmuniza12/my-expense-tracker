@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import DashboardLayOut from '../../components/layouts/DashboardLayOut'
 import IncomeOverview from '../../components/Income/IncomeOverview'
 import axiosInstance from '../../utils/axiosinstance'
@@ -17,48 +17,50 @@ const Income = () => {
 useUserAuth();
 
   const [incomeData, setIncomeData] = useState([]);
-  const [loading, setLoading] = useState(false);
+  const latestIncomeRequest = useRef(0);
   const [openDeleteAlert, setOpenDeleteAlert] = useState({
      show: false,
      data: null,
   });
 
   const [openAddIncomeModal, setOpenAddIncomeModal] = useState(false);
+  const [isAddingIncome, setIsAddingIncome] = useState(false);
+  const [addIncomeError, setAddIncomeError] = useState('');
+  const addIncomeInFlight = useRef(false);
   const [incomeToEdit, setIncomeToEdit] = useState(null);
 
   //Get all income details
-  const fetchIncomeDetails = async () => {
-    if(loading) return;
+  const fetchIncomeDetails = useCallback(() => {
+    const request = ++latestIncomeRequest.current;
 
-    setLoading(true);
-
-    try {
-      const response = await axiosInstance.get(
-        `${API_PATHS.INCOME.GET_ALL_INCOME}`
-      );
-      if (response.data) {
-        setIncomeData(response.data);
-      }
-    } catch (error) {
-      console.error("Something went wrong please try again later ", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+    axiosInstance.get(API_PATHS.INCOME.GET_ALL_INCOME)
+      .then(({ data }) => {
+        if (request === latestIncomeRequest.current && data) setIncomeData(data);
+      })
+      .catch((error) => {
+        console.error("Something went wrong please try again later ", error);
+      });
+  }, []);
 
   //Handle Add Income
   const handleAddIncome = async (income) => {
+    if (addIncomeInFlight.current) return;
+
+    addIncomeInFlight.current = true;
+    setIsAddingIncome(true);
+    setAddIncomeError('');
+
     try {
       await axiosInstance.post(API_PATHS.INCOME.ADD_INCOME, income);
 
       setOpenAddIncomeModal(false);
       toast.success("Income has been added successfully");
       fetchIncomeDetails();
-    } catch(error) {
-      console.error(
-        "Error adding income:",
-        error.response?.data?.message || error.message
-      );
+    } catch (error) {
+      setAddIncomeError(error.response?.data?.message || "Could not add income. Please try again.");
+    } finally {
+      addIncomeInFlight.current = false;
+      setIsAddingIncome(false);
     }
   };
 
@@ -110,8 +112,7 @@ useUserAuth();
 
   useEffect(() => {
     fetchIncomeDetails();
-    return () => {}
-  }, []);
+  }, [fetchIncomeDetails]);
 
   return (
     <DashboardLayOut activeMenu="Income">
@@ -121,7 +122,10 @@ useUserAuth();
           <div className="">
             <IncomeOverview
               transactions={incomeData}
-              onAddIncome={() => setOpenAddIncomeModal(true)}
+              onAddIncome={() => {
+                setAddIncomeError('');
+                setOpenAddIncomeModal(true);
+              }}
             />  
           </div>
            <IncomeList
@@ -136,9 +140,10 @@ useUserAuth();
         <Modal
            isOpen={openAddIncomeModal}
            onClose={() => setOpenAddIncomeModal(false)}
+           closeDisabled={isAddingIncome}
            title="Add Income"
         >
-        <AddIncomeForm onSave={handleAddIncome}/>
+        <AddIncomeForm onSave={handleAddIncome} isSaving={isAddingIncome} saveError={addIncomeError} />
         </Modal> 
 
         {incomeToEdit && (
