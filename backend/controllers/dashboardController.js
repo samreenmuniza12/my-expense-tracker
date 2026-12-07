@@ -1,6 +1,6 @@
 const Income = require("../models/Income");
 const Expense = require("../models/Expense");
-const { isValidObjectId, Types } = require("mongoose");
+const { Types } = require("mongoose");
 
 //Dashboard Data
 exports.getDashboardData = async (req, res) => {
@@ -13,7 +13,6 @@ exports.getDashboardData = async (req, res) => {
         { $match: { userId: userObjectId } }, 
         { $group: { _id: null, total: { $sum: "$amount" } } },
     ]);
-    console.log("totalIncome", {totalIncome, userId: isValidObjectId(userId)});
     
         // Fetch total expense
     const totalExpense = await Expense.aggregate([
