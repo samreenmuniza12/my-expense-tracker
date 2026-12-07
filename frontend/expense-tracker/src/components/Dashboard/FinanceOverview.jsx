@@ -5,8 +5,8 @@ const FinanceOverview = ({ totalBalance, totalIncome, totalExpense }) => {
   
   const balanceData = [
     { name: "Total Balance", amount: totalBalance, fill: chartColors.balance },
-    { name: "Total Income", amount: totalIncome, fill: chartColors.income },
     { name: "Total Expense", amount: totalExpense, fill: chartColors.expense },
+    { name: "Total Income", amount: totalIncome, fill: chartColors.income },
   ];
     
   return <div className="card"> 

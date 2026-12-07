@@ -15,7 +15,7 @@ const CustomLineChart = ({ data }) => {
     const { date, amount, entries } = payload[0].payload;
     return (
       <div className="bg-white shadow-md rounded-lg p-2 border border-gray-300">
-        <p className="text-xs font-semibold mb-1" style={{ color: chartColors.expense }}>{date}</p>
+        <p className="text-xs font-semibold text-purple-800 mb-1">{date}</p>
         <p className="text-sm text-gray-600">
           Total expenses: <span className="font-medium text-gray-900">{formatExpenseAmount.format(amount)}</span>
         </p>
@@ -36,8 +36,8 @@ const CustomLineChart = ({ data }) => {
         <AreaChart data={data}>
           <defs>
             <linearGradient id="expense-chart-gradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="5%" stopColor={chartColors.expense} stopOpacity={0.32}/>
-                <stop offset="95%" stopColor={chartColors.expense} stopOpacity={0.02}/>
+                <stop offset="5%" stopColor={chartColors.expenseTrend} stopOpacity={0.4}/>
+                <stop offset="95%" stopColor={chartColors.expenseTrend} stopOpacity={0}/>
             </linearGradient>
           </defs>
 
@@ -47,7 +47,7 @@ const CustomLineChart = ({ data }) => {
           <YAxis tick={{ fontSize: 12, fill: chartColors.axis }} stroke="none"/>
           <Tooltip content={renderTooltip} />
 
-          <Area type="monotone" dataKey="amount" stroke={chartColors.expense} fill="url(#expense-chart-gradient)" strokeWidth={3} dot={{ r: 3, fill: chartColors.expense, stroke: '#fff' }} />
+          <Area type="monotone" dataKey="amount" stroke={chartColors.expenseTrend} fill="url(#expense-chart-gradient)" strokeWidth={3} dot={{ r: 3, fill: '#abEdf8' }} />
 
         </AreaChart>
        </ResponsiveContainer>

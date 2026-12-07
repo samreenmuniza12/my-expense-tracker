@@ -6,19 +6,20 @@ import {
     CartesianGrid,
     Tooltip,
     ResponsiveContainer,
+    Cell,
 } from "recharts";
-import { chartColors } from './chartColors';
+import { barColors, chartColors } from './chartColors';
 
 const formatIncomeAmount = new Intl.NumberFormat("en-US", { maximumFractionDigits: 10 });
 
-const CustomBarChart = ({ data, xAxisKey = "month", color }) => {
+const CustomBarChart = ({ data, xAxisKey = "month" }) => {
     
     const renderTooltip = ({ active, payload, label }) => {
         if (active && payload && payload.length) {
             const { category, amount, entries } = payload[0].payload;
             return (
                 <div className="bg-white shadow-md rounded-lg p-2 border border-gray-300">
-                    <p className="text-xs font-semibold mb-1" style={{ color }}>{category ?? label}</p>
+                    <p className="text-xs font-semibold text-purple-800 mb-1">{category ?? label}</p>
                     <p className="text-sm text-gray-600">
                         {entries ? "Total income: " : "Amount: "}
                         <span className="text-sm font-medium text-gray-900">
@@ -48,12 +49,16 @@ const CustomBarChart = ({ data, xAxisKey = "month", color }) => {
             <CartesianGrid stroke="none"/>
             <XAxis dataKey={xAxisKey} tick={{ fontSize: 12, fill: chartColors.axis }} stroke="none"/>
             <YAxis tick={{ fontSize: 12, fill: chartColors.axis }} stroke="none"/>
-            <Tooltip content={renderTooltip} cursor={{ fill: color, fillOpacity: 0.08 }} />
+            <Tooltip content={renderTooltip} />
             <Bar
               dataKey="amount"
-              fill={color}
+              fill={barColors[0]}
               radius={[10, 10, 0, 0]}
-            />
+            >
+                {data.map((_, index) => (
+                    <Cell key={index} fill={barColors[index % barColors.length]} />
+                ))}
+            </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>
