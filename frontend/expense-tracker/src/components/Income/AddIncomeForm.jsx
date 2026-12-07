@@ -4,7 +4,7 @@ import TransactionIconPicker from '../TransactionIconPicker'
 import toast from 'react-hot-toast'
 import { validateAmount } from '../../utils/helper'
 
-const AddIncomeForm = ({ initialValues, onSave, submitLabel = 'Add Income', isSaving = false }) => {
+const AddIncomeForm = ({ initialValues, onSave, submitLabel = 'Add Income', isSaving = false, saveError }) => {
     const [income, setIncome] = useState({
         source: initialValues?.source ?? "",
         amount: String(initialValues?.amount ?? ""),
@@ -34,8 +34,15 @@ const AddIncomeForm = ({ initialValues, onSave, submitLabel = 'Add Income', isSa
       onSave(income);
     };
 
+    const handleFormKeyDown = (event) => {
+      if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        if (!isSaving) event.currentTarget.requestSubmit();
+      }
+    };
+
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
       <TransactionIconPicker
         icon={income.icon}
         onSelect={(selectedIcon) => handleChange("icon", selectedIcon)}
@@ -64,12 +71,17 @@ const AddIncomeForm = ({ initialValues, onSave, submitLabel = 'Add Income', isSa
            placeholder=""
            type="date"
          />
+         {saveError && <p role="alert" className="mt-3 text-sm text-red-600">{saveError}</p>}
          <div className="flex justify-end mt-6">
             <button
                 type="submit"
                 className="add-btn add-btn-fill disabled:cursor-wait disabled:opacity-70"
+                aria-busy={isSaving}
                 disabled={isSaving}
             >
+                {isSaving && (
+                    <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+                )}
                 {isSaving ? "Saving…" : submitLabel}
             </button>    
         </div>                         

@@ -1,5 +1,6 @@
 import { LuPlus } from 'react-icons/lu';
 import CustomBarChart from '../Charts/CustomBarChart';
+import { chartColors } from '../Charts/chartColors';
 import { prepareIncomeBarChartData } from '../../utils/helper';
 
 
@@ -20,7 +21,7 @@ const IncomeOverview = ({transactions, onAddIncome}) => {
         </button>
     </div>
     <div className="mt-10">
-       <CustomBarChart data={chartData} xAxisKey="date" />
+       <CustomBarChart data={chartData} xAxisKey="date" color={chartColors.income} />
     </div>
 
   </div>;

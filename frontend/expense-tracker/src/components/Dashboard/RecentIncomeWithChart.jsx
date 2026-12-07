@@ -1,23 +1,12 @@
-import React, { useEffect, useState } from 'react'
 import CustomPieChart from '../Charts/CustomPieChart'
-
-const COLORS = ["#875CF5", "#662233", "#F16900", "#4f3999"];
+import { incomeSourceColors } from '../Charts/chartColors';
 
 const RecentIncomeWithChart = ({ data, totalIncome }) => {
-
-  const [chartData, setChartData] = useState([]);
-  const prepareChartData = () => {
-    const dataArr = data?.map((item) => ({
-      name: item?.source,
-      amount: item?.amount,
-    })) || [];
-    setChartData(dataArr);
-  } 
-
-    useEffect(() => {
-        prepareChartData();
-        return () => {}
-    }, [data]);
+  const chartData = data?.map((item, index) => ({
+    name: item?.source,
+    amount: item?.amount,
+    fill: incomeSourceColors[index % incomeSourceColors.length],
+  })) || [];
   return (
     <div className="card">
         <div className="flex items-center justify-between">
@@ -28,7 +17,6 @@ const RecentIncomeWithChart = ({ data, totalIncome }) => {
           label="Total Income"
           totalAmount={`$${totalIncome}`}
           showTextAnchor
-          colors={COLORS}
         />
 
     </div>

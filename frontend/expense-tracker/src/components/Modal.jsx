@@ -1,6 +1,4 @@
-import React from 'react'
-
-const Modal = ({children, isOpen, onClose, title}) => {
+const Modal = ({children, isOpen, onClose, title, closeDisabled = false}) => {
 
   if(!isOpen) return null;
 
@@ -15,7 +13,9 @@ const Modal = ({children, isOpen, onClose, title}) => {
             </h3>
             <button
                type="button"
-               className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer"
+               className="text-gray-400 bg-transparent hover:bg-gray-200 hover:text-gray-900 rounded-lg text-sm w-8 h-8 inline-flex justify-center items-center dark:hover:bg-gray-600 dark:hover:text-white cursor-pointer disabled:cursor-wait disabled:opacity-50"
+               aria-label="Close"
+               disabled={closeDisabled}
                onClick={onClose}
             >
             <svg

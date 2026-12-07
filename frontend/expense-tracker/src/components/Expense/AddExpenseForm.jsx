@@ -4,7 +4,7 @@ import Input from '../Inputs/Input';
 import TransactionIconPicker from '../TransactionIconPicker';
 import { validateAmount } from '../../utils/helper';
 
-const AddExpenseForm = ({ initialValues, onSave, submitLabel = 'Add Expense', isSaving = false }) => {
+const AddExpenseForm = ({ initialValues, onSave, submitLabel = 'Add Expense', isSaving = false, saveError }) => {
     const [expense, setExpense] = useState({
         category: initialValues?.category ?? "",
         amount: String(initialValues?.amount ?? ""),
@@ -34,8 +34,15 @@ const AddExpenseForm = ({ initialValues, onSave, submitLabel = 'Add Expense', is
       onSave(expense);
     };
 
+    const handleFormKeyDown = (event) => {
+      if (event.key === 'Enter' && event.target instanceof HTMLInputElement && !event.nativeEvent.isComposing) {
+        event.preventDefault();
+        if (!isSaving) event.currentTarget.requestSubmit();
+      }
+    };
+
     return (
-      <form onSubmit={handleSubmit}>
+      <form onSubmit={handleSubmit} onKeyDown={handleFormKeyDown}>
         <TransactionIconPicker
           icon={expense.icon}
           onSelect={(selectedIcon) => handleChange("icon", selectedIcon)}
@@ -62,12 +69,17 @@ const AddExpenseForm = ({ initialValues, onSave, submitLabel = 'Add Expense', is
           placeholder=""
           type="date"
         />
+        {saveError && <p role="alert" className="mt-3 text-sm text-red-600">{saveError}</p>}
         <div className="flex justify-end mt-6">
           <button
             type="submit"
             className="add-btn add-btn-fill disabled:cursor-wait disabled:opacity-70"
+            aria-busy={isSaving}
             disabled={isSaving}
           >
+            {isSaving && (
+              <span aria-hidden="true" className="size-4 animate-spin rounded-full border-2 border-current border-r-transparent motion-reduce:animate-none" />
+            )}
             {isSaving ? "Saving…" : submitLabel}
           </button>
         </div>
